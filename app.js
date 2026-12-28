@@ -54,13 +54,13 @@ const stopLine = () => { timers.forEach(clearTimeout); timers = []; };
 function home() {
   const n = due().length, l = nextLesson();
   app.innerHTML = `<section class="hero"><div class="hero-head"><h1>Mỗi câu tiếng Trung là một giai điệu</h1>
-    <p>10 bài đầu tiên cho người Việt mới bắt đầu. Bấm vào từng chữ để nghe.</p></div>
+    <p>${LESSONS.length} bài cho người Việt mới bắt đầu. Bấm vào từng chữ để nghe.</p></div>
     <div class="score" id="score">${LINE.map(([h, p, t]) => `<button class="note" aria-label="Nghe ${p}">${svg(t, true)}${zh(h, "b")}<small>${p}</small></button>`).join("")}</div>
     <div class="score-foot"><button class="btn line" id="playAll">Phát cả câu</button><p>Xin chào, tôi là người Việt Nam.</p></div></section>
   <section class="flush"><h2>Hôm nay học gì?</h2><p class="lead">Làm lần lượt từ trên xuống. Ngày bận thì chỉ cần việc đầu tiên.</p>
   <ol class="today">
     <li><a href="#/on"><b>Ôn thẻ</b><span>${n ? `${n} thẻ đang chờ` : "Đã ôn xong hôm nay"}</span><i>${n ? "Ôn ngay" : "Xem lại"}</i></a></li>
-    <li><a href="${l ? `#/bai/${l.n}` : "#/bai"}"><b>${l ? `Bài ${l.n}` : "Bài học"}</b><span>${l ? l.title : "Bạn đã qua cả 10 bài"}</span><i>${l ? "Vào học" : "Học lại"}</i></a></li>
+    <li><a href="${l ? `#/bai/${l.n}` : "#/bai"}"><b>${l ? `Bài ${l.n}` : "Bài học"}</b><span>${l ? l.title : `Bạn đã qua cả ${LESSONS.length} bài`}</span><i>${l ? "Vào học" : "Học lại"}</i></a></li>
     <li><a href="#/thanh"><b>Luyện tai</b><span>10 câu nghe và chọn thanh</span><i>Luyện nghe</i></a></li>
   </ol></section>`;
   const notes = [...$("score").children];
@@ -112,11 +112,12 @@ function tones() {
 }
 
 /* ---------- Danh sách bài ---------- */
+const UNITS = [["Phần 1: Nền tảng", 1, 10], ["Phần 2: Đời sống hằng ngày", 11, 20]];
 function lessonList() {
   const done = LESSONS.filter(l => passed(l.n)).length, next = nextLesson();
-  app.innerHTML = `<section><h1 class="h2">10 bài đầu tiên</h1><p class="lead">Mỗi bài có 5 bước. Đạt ${PASS}% ở bước kiểm tra là qua bài. Bạn đã qua ${done}/10 bài.</p>
-  <ol class="list">${LESSONS.map(l => `<li><a href="#/bai/${l.n}" class="${l === next ? "next" : ""}"><b>${l.n}</b><div><strong>${l.title}</strong><span>${l.goal}. ${l.words.length} từ.</span></div>
-  <i>${passed(l.n) ? `Đã qua, ${scores[l.n]}%` : scores[l.n] !== undefined ? `Cao nhất ${scores[l.n]}%` : l === next ? "Học tiếp" : ""}</i></a></li>`).join("")}</ol></section>`;
+  app.innerHTML = `<section><h1 class="h2">Bài học</h1><p class="lead">Mỗi bài có 5 bước. Đạt ${PASS}% ở bước kiểm tra là qua bài. Bạn đã qua ${done}/${LESSONS.length} bài.</p>
+  ${UNITS.map(([name, from, to]) => `<h2 class="h3 unit">${name}</h2><ol class="list">${LESSONS.slice(from - 1, to).map(l => `<li><a href="#/bai/${l.n}" class="${l === next ? "next" : ""}"><b>${l.n}</b><div><strong>${l.title}</strong><span>${l.goal}. ${l.words.length} từ.</span></div>
+  <i>${passed(l.n) ? `Đã qua, ${scores[l.n]}%` : scores[l.n] !== undefined ? `Cao nhất ${scores[l.n]}%` : l === next ? "Học tiếp" : ""}</i></a></li>`).join("")}</ol>`).join("")}</section>`;
 }
 
 /* ---------- Một bài học ---------- */
@@ -224,7 +225,8 @@ function stepQuiz(l, el) {
       draw();
       $("check").onclick = () => {
         $("check").remove(); $("slot").querySelectorAll("button").forEach(b => b.disabled = true);
-        answer(picked.map(p => p.t).join("") === x.w.parts.join(""), x.w);
+        const s = picked.map(p => p.t).join("");
+        answer(s === x.w.parts.join("") || s === x.w.alt, x.w);
       };
     }
   }
@@ -237,7 +239,7 @@ function stepQuiz(l, el) {
     const ok = pct >= PASS;
     el.innerHTML = `<div class="quiz"><p class="big">${pct}%</p><p class="ask">${ok ? `Bạn đã qua bài ${l.n}` : `Cần ${PASS}% để qua bài. Xem lại từ sai rồi thử lần nữa.`}</p>
     ${miss.length ? `<p class="tip">Cần ôn lại:</p>${miss.map(sentence).join("")}` : ""}${first ? `<p class="tip">Từ và câu của bài này đã được thêm vào mục Ôn thẻ.</p>` : ""}
-    <div class="row"><button class="btn ${ok ? "line" : ""}" id="redo">Làm lại</button>${ok ? (l.n < 10 ? `<a class="btn" href="#/bai/${l.n + 1}">Sang bài ${l.n + 1}</a>` : `<a class="btn" href="#/on">Ôn thẻ</a>`) : `<a class="btn line" href="#/bai/${l.n}/1">Xem lại từ mới</a>`}</div></div>`;
+    <div class="row"><button class="btn ${ok ? "line" : ""}" id="redo">Làm lại</button>${ok ? (l.n < LESSONS.length ? `<a class="btn" href="#/bai/${l.n + 1}">Sang bài ${l.n + 1}</a>` : `<a class="btn" href="#/on">Ôn thẻ</a>`) : `<a class="btn line" href="#/bai/${l.n}/1">Xem lại từ mới</a>`}</div></div>`;
     $("redo").onclick = () => stepQuiz(l, el);
   }
   el.innerHTML = `<div class="quiz"><p class="ask">${q.length} câu: chọn từ, nghe hiểu và xếp câu.</p><p class="tip">Trả lời theo trí nhớ, đừng mở lại bài.</p><button class="btn" id="start">Bắt đầu</button></div>`;
@@ -280,7 +282,7 @@ function road() {
   const R = [["Phát âm", "Tuần 1–2", "~60 từ", "Đọc pinyin, phân biệt 4 thanh", 3], ["HSK 1", "Tháng 1–2", "300 từ", "Giới thiệu, mua đồ, hỏi giờ", 15], ["HSK 2", "Tháng 3–4", "500 từ", "Hội thoại hằng ngày đơn giản", 25], ["HSK 3", "Tháng 5–8", "1000 từ", "Du lịch, kể chuyện, nhắn tin", 50], ["HSK 4", "Tháng 9–16", "2000 từ", "Trao đổi khá thoải mái", 100]];
   const S = [[10, "Ôn thẻ cũ"], [8, "Nghe, nhại"], [12, "Bài mới"], [8, "Tự đặt câu"], [2, "Chốt"]];
   const total = LESSONS.reduce((a, l) => a + l.words.length, 0);
-  app.innerHTML = `<section><h1 class="h2">Đường đi tới 2000 từ</h1><p class="lead">Thời gian là ước lượng khi học khoảng 40 phút mỗi ngày. Số từ cộng dồn theo HSK 3.0 bản 2026. 10 bài hiện có gồm ${total} từ, thuộc chặng Phát âm và đầu HSK 1.</p>
+  app.innerHTML = `<section><h1 class="h2">Đường đi tới 2000 từ</h1><p class="lead">Thời gian là ước lượng khi học khoảng 40 phút mỗi ngày. Số từ cộng dồn theo HSK 3.0 bản 2026. ${LESSONS.length} bài hiện có gồm ${total} từ thông dụng.</p>
   <ol class="road">${R.map(([a, b, c, d, w]) => `<li style="--w:${w}%"><b>${a}</b><span>${b}</span><i>${c}</i><em>${d}</em></li>`).join("")}</ol>
   <h2 class="h3">Một buổi 40 phút</h2><div class="session">${S.map(([m, t]) => `<div style="flex:${Math.max(m, 3)}"><b>${m}′</b>${t}</div>`).join("")}</div><p class="tip">Ngày bận thì chỉ cần ôn thẻ cũ.</p></section>`;
 }

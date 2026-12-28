@@ -128,3 +128,4 @@ footer{padding:36px var(--pad) 48px;border-top:1px solid var(--wash);color:var(-
  .contour{stroke-width:5}.choices{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.on .contour{animation:none}}
+.unit{margin:52px 0 16px}.lead+.unit{margin-top:0}
