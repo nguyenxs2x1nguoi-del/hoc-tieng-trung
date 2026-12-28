@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Học tiếng Trung từ số 0</title>
+<meta name="description" content="Trang học tiếng Trung cho người Việt mới bắt đầu: thanh điệu, từ vựng, viết chữ và ôn giãn cách.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%231736a3'/><path d='M18 24C48 30 66 52 82 80' stroke='white' stroke-width='12' fill='none' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif+SC:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#thanh">Tới bài học</a>
+<header class="nav">
+  <a class="brand" href="#top"><span lang="zh-CN">学</span> Học tiếng Trung</a>
+  <nav aria-label="Các phần">
+    <a href="#thanh">Thanh điệu</a><a href="#bai1">Bài 1</a><a href="#on">Ôn thẻ</a><a href="#lotrinh">Lộ trình</a>
+  </nav>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="hero-head">
+      <h1>Mỗi câu tiếng Trung là một giai điệu</h1>
+      <p>Đổi cao độ là đổi nghĩa. Bấm vào từng chữ để nghe, hoặc phát cả câu đầu tiên của bạn.</p>
+    </div>
+    <div class="score" id="score"></div>
+    <div class="score-foot">
+      <button class="btn" id="playAll">Phát cả câu</button>
+      <p>Xin chào, tôi là người Việt Nam.</p>
+    </div>
+    <p class="notice" id="voiceNote" role="status" hidden></p>
+  </section>
+
+  <section id="thanh">
+    <h2>Bốn thanh, bốn đường nét</h2>
+    <p class="lead">Dấu trên pinyin không đọc như dấu tiếng Việt. Hãy nhìn đường đi của giọng.</p>
+    <div class="tones" id="tones"></div>
+    <div class="ear">
+      <div>
+        <h3>Luyện tai</h3>
+        <p>Nghe một âm, chọn thanh bạn nghe được. Mỗi ngày 10 câu.</p>
+        <button class="btn light" id="earPlay">Nghe âm mới</button>
+      </div>
+      <div>
+        <div class="choices" id="earChoices" role="group" aria-label="Chọn thanh"></div>
+        <p class="result" id="earResult" role="status">Bấm “Nghe âm mới” để bắt đầu.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="bai1">
+    <h2>Bài 1: Xin chào, tôi là…</h2>
+    <p class="lead">Chọn một từ để xem cách viết. Trật tự câu giống tiếng Việt: tôi + là + danh từ.</p>
+    <div class="lesson">
+      <div class="words" id="words" role="group" aria-label="Từ vựng bài 1"></div>
+      <div class="desk">
+        <div class="writer" id="writer"></div>
+        <div class="desk-info">
+          <p class="py" id="dPy"></p>
+          <p class="mean" id="dMean"></p>
+          <p class="tip" id="dTip"></p>
+          <div class="row"><button class="btn" id="dPlay">Nghe</button><button class="btn line" id="dDraw">Viết lại</button><button class="btn line" id="dQuiz">Tự viết</button></div>
+          <p class="tip" id="dStatus" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="on">
+    <h2>Nhớ lại trước, xem sau</h2>
+    <p class="lead">Nói to đáp án rồi mới lật thẻ. Thẻ đã nhớ sẽ quay lại sau 1, 3, 7, 14, 30 ngày.</p>
+    <div class="card" id="card" aria-live="polite"></div>
+  </section>
+
+  <section id="lotrinh">
+    <h2>Đường đi tới 2000 từ</h2>
+    <p class="lead">Thời gian là ước lượng khi học khoảng 40 phút mỗi ngày. Số từ cộng dồn theo HSK 3.0 bản 2026.</p>
+    <ol class="road">
+      <li style="--w:3%"><b>Phát âm</b><span>Tuần 1–2</span><i>~60 từ</i><em>Đọc pinyin, phân biệt 4 thanh</em></li>
+      <li style="--w:15%"><b>HSK 1</b><span>Tháng 1–2</span><i>300 từ</i><em>Giới thiệu, mua đồ, hỏi giờ</em></li>
+      <li style="--w:25%"><b>HSK 2</b><span>Tháng 3–4</span><i>500 từ</i><em>Hội thoại hằng ngày đơn giản</em></li>
+      <li style="--w:50%"><b>HSK 3</b><span>Tháng 5–8</span><i>1000 từ</i><em>Du lịch, kể chuyện, nhắn tin</em></li>
+      <li style="--w:100%"><b>HSK 4</b><span>Tháng 9–16</span><i>2000 từ</i><em>Trao đổi khá thoải mái</em></li>
+    </ol>
+    <h3>Một buổi 40 phút</h3>
+    <div class="session">
+      <div style="flex:10"><b>10′</b>Ôn thẻ cũ</div><div style="flex:8"><b>8′</b>Nghe, nhại</div><div style="flex:12"><b>12′</b>Bài mới</div><div style="flex:8"><b>8′</b>Tự đặt câu</div><div style="flex:3"><b>2′</b>Chốt</div>
+    </div>
+    <p class="tip">Ngày bận thì chỉ cần ôn thẻ cũ.</p>
+  </section>
+</main>
+<footer>
+  <p>Cơ sở: <a href="https://doi.org/10.1177/1529100612453266">Dunlosky 2013</a> về tự nhớ lại, <a href="https://eld.bl.uk/catalog/100152978253_0x000001">Kim &amp; Webb 2022</a> về ôn giãn cách, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6690337">Dong 2019</a> về luyện nghe thanh điệu.</p>
+  <p>Nét chữ: <a href="https://hanziwriter.org">Hanzi Writer</a>. Tiến độ chỉ lưu trên trình duyệt của bạn.</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5.0/dist/hanzi-writer.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
