@@ -112,7 +112,7 @@ function tones() {
 }
 
 /* ---------- Danh sách bài ---------- */
-const UNITS = [["Phần 1: Nền tảng", 1, 10], ["Phần 2: Đời sống hằng ngày", 11, 20]];
+const UNITS = [["Phần 1: Nền tảng", 1, 10], ["Phần 2: Đời sống hằng ngày", 11, 20], ["Phần 3: Trò chuyện dài hơn", 21, 30]];
 function lessonList() {
   const done = LESSONS.filter(l => passed(l.n)).length, next = nextLesson();
   app.innerHTML = `<section><h1 class="h2">Bài học</h1><p class="lead">Mỗi bài có 5 bước. Đạt ${PASS}% ở bước kiểm tra là qua bài. Bạn đã qua ${done}/${LESSONS.length} bài.</p>
