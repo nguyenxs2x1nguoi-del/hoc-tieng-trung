@@ -112,19 +112,26 @@ function tones() {
 }
 
 /* ---------- Danh sách bài ---------- */
-const UNITS = [["Phần 1: Nền tảng", 1, 10], ["Phần 2: Đời sống hằng ngày", 11, 20], ["Phần 3: Trò chuyện dài hơn", 21, 30]];
-function lessonList() {
-  const done = LESSONS.filter(l => passed(l.n)).length, next = nextLesson();
+const UNITS = [["Phần 1: Nền tảng", 1, 10], ["Phần 2: Đời sống hằng ngày", 11, 20], ["Phần 3: Trò chuyện dài hơn", 21, 30], ["Phần 4: Tình huống thực tế", 31, 40]];
+const VIEWS = [["", "Theo thứ tự"], ["chu-de", "Theo chủ đề"], ["dang-bai", "Theo dạng bài"]];
+function lessonList(view = "") {
+  const done = LESSONS.filter(l => passed(l.n)).length, next = nextLesson(), pick = ns => ns.map(n => LESSONS[n - 1]);
+  const groups = view === "chu-de" ? TOPICS.map(([name, ns]) => [name, "", pick(ns)])
+    : view === "dang-bai" ? TYPES.map(([name, note, ns]) => [name, note, pick(ns)])
+    : UNITS.map(([name, from, to]) => [name, "", LESSONS.slice(from - 1, to)]);
+  const row = l => `<li><a href="#/bai/${l.n}" class="${l === next ? "next" : ""}"><b>${l.n}</b><div><strong>${l.title}</strong><span>${l.goal}. ${l.words.length} từ.</span><small>${[view !== "chu-de" && l.topic, view !== "dang-bai" && l.type].filter(Boolean).join(" · ")}</small></div>
+  <i>${passed(l.n) ? `Đã qua, ${scores[l.n]}%` : scores[l.n] !== undefined ? `Cao nhất ${scores[l.n]}%` : l === next ? "Học tiếp" : ""}</i></a></li>`;
   app.innerHTML = `<section><h1 class="h2">Bài học</h1><p class="lead">Mỗi bài có 5 bước. Đạt ${PASS}% ở bước kiểm tra là qua bài. Bạn đã qua ${done}/${LESSONS.length} bài.</p>
-  ${UNITS.map(([name, from, to]) => `<h2 class="h3 unit">${name}</h2><ol class="list">${LESSONS.slice(from - 1, to).map(l => `<li><a href="#/bai/${l.n}" class="${l === next ? "next" : ""}"><b>${l.n}</b><div><strong>${l.title}</strong><span>${l.goal}. ${l.words.length} từ.</span></div>
-  <i>${passed(l.n) ? `Đã qua, ${scores[l.n]}%` : scores[l.n] !== undefined ? `Cao nhất ${scores[l.n]}%` : l === next ? "Học tiếp" : ""}</i></a></li>`).join("")}</ol>`).join("")}</section>`;
+  <nav class="views" aria-label="Cách sắp xếp">${VIEWS.map(([k, name]) => `<a href="#/bai${k && "/" + k}" ${k === view ? 'aria-current="true"' : ""}>${name}</a>`).join("")}</nav>
+  ${view ? `<p class="tip">Bài sau dùng lại từ của bài trước. Nếu mới bắt đầu, hãy học theo thứ tự.</p>` : ""}
+  ${groups.map(([name, note, ls]) => `<h2 class="h3 unit">${name} <small>${ls.filter(l => passed(l.n)).length}/${ls.length} bài</small></h2>${note ? `<p class="tip">${note}.</p>` : ""}<ol class="list">${ls.map(row).join("")}</ol>`).join("")}</section>`;
 }
 
 /* ---------- Một bài học ---------- */
 const STEPS = ["Từ mới", "Mẫu câu", "Hội thoại", "Tập viết", "Kiểm tra"];
 function lesson(n, s) {
   const l = LESSONS[n - 1];
-  app.innerHTML = `<section class="lesson"><p class="crumb"><a href="#/bai">Bài học</a> / Bài ${n}</p><h1 class="h2">${l.title}</h1><p class="lead">${l.goal}.</p>
+  app.innerHTML = `<section class="lesson"><p class="crumb"><a href="#/bai">Bài học</a> / Bài ${n}</p><h1 class="h2">${l.title}</h1><p class="lead">${l.goal}.</p><p class="tip meta"><span>Chủ đề: ${l.topic}</span><span>Dạng bài: ${l.type}</span></p>
   <nav class="steps" aria-label="Các bước">${STEPS.map((x, i) => `<a href="#/bai/${n}/${i + 1}" ${i + 1 === s ? 'aria-current="step"' : ""}><b>${i + 1}</b><span>${x}</span></a>`).join("")}</nav>
   <h2 class="h3">${STEPS[s - 1]}</h2><div id="step"></div>
   <div class="pager">${s > 1 ? `<a class="btn line" href="#/bai/${n}/${s - 1}">Quay lại</a>` : ""}${s < 5 ? `<a class="btn" href="#/bai/${n}/${s + 1}">Tiếp: ${STEPS[s].toLowerCase()}</a>` : ""}</div></section>`;
@@ -192,7 +199,8 @@ function makeQuiz(l) {
 }
 function stepQuiz(l, el) {
   const q = makeQuiz(l), wrong = []; let i = 0;
-  const title = () => `<p class="tip">Câu ${i + 1}/${q.length}</p>`;
+  const kind = x => x.type === "order" ? "Xếp câu" : x.listen ? "Nghe hiểu" : x.ask.startsWith("“") ? "Nhớ từ" : "Hiểu nghĩa";
+  const title = () => `<p class="tip">Câu ${i + 1}/${q.length} · Dạng: ${kind(q[i]).toLowerCase()}</p>`;
   function answer(right, w) {
     if (!right) wrong.push(w);
     const fb = $("fb");
@@ -294,7 +302,7 @@ function route() {
   const [page, a, b] = location.hash.replace(/^#\/?/, "").split("/");
   const n = Number(a), s = Number(b) || 1;
   if (page === "bai" && LESSONS[n - 1]) lesson(n, Math.min(Math.max(s, 1), 5));
-  else if (page === "bai" || page === "bai1") lessonList();
+  else if (page === "bai" || page === "bai1") lessonList(VIEWS.some(v => v[0] === a) ? a : "");
   else if (page === "thanh") tones();
   else if (page === "on") review();
   else if (page === "lotrinh") road();
